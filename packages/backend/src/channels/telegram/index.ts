@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { downloadImage, fixImageUrl } from '../../utils/image'
 
 const BASE_URL = `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}`
 
@@ -19,10 +20,32 @@ export async function sendMessage(text: string): Promise<boolean> {
 }
 
 export async function sendPhoto(imageUrl: string, caption: string): Promise<boolean> {
+  // 1º: baixa a foto aqui e faz upload (o Telegram não consegue baixar de alguns hosts)
+  const img = await downloadImage(imageUrl)
+  if (img) {
+    try {
+      const ext = img.mime.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg'
+      const form = new FormData()
+      form.append('chat_id', String(process.env.TELEGRAM_CHANNEL_ID))
+      form.append('caption', caption)
+      form.append('parse_mode', 'HTML')
+      form.append('photo', new Blob([new Uint8Array(img.buffer)], { type: img.mime }), `foto.${ext}`)
+      const res = await fetch(`${BASE_URL}/sendPhoto`, { method: 'POST', body: form, signal: AbortSignal.timeout(60000) })
+      if (res.ok) {
+        await sleep(1000)
+        return true
+      }
+      console.warn('[Telegram] Upload da foto recusado, tentando pela URL:', (await res.text()).slice(0, 200))
+    } catch (err: any) {
+      console.warn('[Telegram] Upload da foto falhou, tentando pela URL:', err?.message)
+    }
+  }
+  const url = fixImageUrl(imageUrl)
+  if (!url) return sendMessage(caption)
   try {
     await axios.post(`${BASE_URL}/sendPhoto`, {
       chat_id: process.env.TELEGRAM_CHANNEL_ID,
-      photo: imageUrl,
+      photo: url,
       caption,
       parse_mode: 'HTML'
     })

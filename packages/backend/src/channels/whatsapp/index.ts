@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { downloadImage, fixImageUrl } from '../../utils/image'
 import type { WASocket } from '@whiskeysockets/baileys'
 
 // Canal WhatsApp via Baileys (mesma versão do bot-leilao). O envio fica desligado por padrão:
@@ -198,7 +199,11 @@ export async function sendWhatsAppPost(text: string, imageUrl?: string | null, g
 
   if (imageUrl) {
     try {
-      await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
+      // baixa aqui (UA de navegador, URL corrigida); se não der, deixa o Baileys tentar pela URL
+      const img = await downloadImage(imageUrl)
+      const url = fixImageUrl(imageUrl)
+      if (!img && !url) throw new Error('sem imagem válida')
+      await sock.sendMessage(jid, { image: img ? img.buffer : { url: url! }, caption: text })
       return true
     } catch (err: any) {
       console.warn('[WhatsApp] Erro ao enviar imagem, tentando só texto:', err?.message)

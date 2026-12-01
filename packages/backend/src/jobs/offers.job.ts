@@ -10,6 +10,7 @@ import { Offer } from '@prisma/client'
 import { scrapeHubProducts } from '../providers/mercadolivre/scraper-hub'
 import { scrapeCouponsAndProducts } from '../providers/mercadolivre/scraper-coupons'
 import { getAuthenticatedContext } from '../providers/mercadolivre/auth'
+import { fixImageUrl } from '../utils/image'
 import { MercadoLivreProvider } from '../providers/mercadolivre'
 
 const MIN_DISCOUNT = 20
@@ -99,7 +100,7 @@ export async function processOffer(
       originalPrice: raw.originalPrice,
       salePrice: raw.salePrice,
       discountPct: raw.discountPct,
-      imageUrl: raw.imageUrl,
+      imageUrl: fixImageUrl(raw.imageUrl),
       productUrl: raw.productUrl,
       affiliateUrl,
       category,
@@ -113,7 +114,7 @@ export async function processOffer(
       salePrice: raw.salePrice,
       originalPrice: raw.originalPrice,
       discountPct: raw.discountPct,
-      imageUrl: raw.imageUrl,
+      imageUrl: fixImageUrl(raw.imageUrl),
       rating: raw.rating,
       category,
       couponCode: couponCode || null,
