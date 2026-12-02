@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-// Robôs de prévia de link não contam como clique
-const BOT_UA = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|telegram|slack|discord/i
+// Robôs de prévia de link não contam como clique. Só o robô do WhatsApp ("WhatsApp/2.x" no
+// começo) e o TelegramBot (pega no "bot"): o navegador interno do Telegram ("Telegram-Android")
+// e do WhatsApp são gente clicando e antes ficavam de fora da contagem.
+const BOT_UA = /bot|crawler|spider|preview|facebookexternalhit|^whatsapp\/|slack|discord/i
 
 // O link de afiliado de um código não muda: guarda em memória (instância quente)
 // para o clique não esperar a ida até a API no PC. O clique é contado depois do
