@@ -99,12 +99,13 @@ const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 // título bate com o og:title da página (o primeiro card nem sempre é ele)
 function mlFromSocialPage(html: string): RawOffer | null {
   const ogTitle = decode(html.match(/<meta property="og:title" content="([^"]+)"/)?.[1] || '').replace(/\s+-\s+R\$.*$/, '')
-  if (!ogTitle) return null
+  const cards = extractPolycards(html)
   const want = norm(ogTitle).slice(0, 40)
-  const card = extractPolycards(html).find(c => {
+  // Lista do afiliado (/social/x/lists/…): o og:title é o nome da lista; com um card só, é ele
+  const card = (want && cards.find(c => {
     const t = c.components?.find((x: any) => x.type === 'title')?.title?.text
     return t && norm(t).startsWith(want.slice(0, 30))
-  })
+  })) || (cards.length === 1 ? cards[0] : null)
   if (!card) return null
   const id: string = card.metadata?.id
   const title: string = card.components.find((x: any) => x.type === 'title').title.text
