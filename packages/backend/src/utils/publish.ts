@@ -152,7 +152,7 @@ export function inWhatsAppLine<T>(send: () => Promise<T>): Promise<T> {
 // telegramText/whatsappText permitem repost com copy novo; default = copy salvo.
 export async function publishOffer(
   offer: Offer,
-  opts: { telegramText?: string; whatsappText?: string; repost?: boolean } = {}
+  opts: { telegramText?: string; whatsappText?: string; repost?: boolean; whatsappOnly?: boolean } = {}
 ): Promise<{ telegram: boolean; whatsapp: boolean | null }> {
   // Trava contra post duplo: envio imediato (fonte Telegram / botão do admin) e o
   // posting de 20 em 20 min podem pegar a mesma oferta ao mesmo tempo
@@ -174,7 +174,7 @@ const publishing = new Set<string>()
 
 async function doPublish(
   offer: Offer,
-  opts: { telegramText?: string; whatsappText?: string; repost?: boolean }
+  opts: { telegramText?: string; whatsappText?: string; repost?: boolean; whatsappOnly?: boolean }
 ): Promise<{ telegram: boolean; whatsapp: boolean | null }> {
   const code = await ensureShortCode(offer.externalId)
   const image = bestImage(offer.imageUrl)
@@ -187,7 +187,8 @@ async function doPublish(
   const snap = { price: offer.sourcePrice ?? offer.salePrice, couponCode: offer.couponCode }
 
   let telegram = false
-  if (tgText) {
+  // whatsappOnly: completa no grupo uma oferta que já saiu no Telegram (ex.: WhatsApp estava caído)
+  if (tgText && !opts.whatsappOnly) {
     telegram = image ? await sendPhoto(image, tgText) : await sendMessage(tgText)
     await prisma.post.create({ data: { offerId: offer.id, channel: 'telegram', message: tgText, whatsappMessage: waText || null, success: telegram, repostedAt, ...snap } })
   }
