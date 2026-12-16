@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { Flame, ShieldCheck, TicketPercent } from 'lucide-react'
 import { getOffers, type Offer } from '@/lib/api'
 import { OfferGrid } from '@/components/Feed'
@@ -10,6 +10,8 @@ import { Breadcrumbs, CouponCards, Faq, JoinGroupsCta, Section, StoreLinks } fro
 const YEAR = new Date().getFullYear()
 // Black Friday = sexta depois da 4ª quinta de novembro; Cyber Monday = segunda seguinte
 const bf = (() => { const d = new Date(Date.UTC(YEAR, 10, 1)); const firstThu = 1 + ((4 - d.getUTCDay() + 7) % 7); return firstThu + 21 + 1 })()
+
+export const revalidate = 600 // 10 min
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = `Black Friday ${YEAR}: ofertas e cupons de verdade (atualizado hoje)`

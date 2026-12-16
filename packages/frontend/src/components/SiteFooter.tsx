@@ -1,7 +1,7 @@
 'use client'
 
 import { hideSiteChrome } from '@/lib/site'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { STORE_PAGES } from '@/lib/seo-pages'
 import { usePathname } from 'next/navigation'
 import { CATEGORIES } from '@/lib/utils'

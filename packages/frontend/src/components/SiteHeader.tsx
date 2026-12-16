@@ -1,8 +1,8 @@
 'use client'
 
-import { hideSiteChrome } from '@/lib/site'
+import { hideSiteChrome, publicPath } from '@/lib/site'
 import { Suspense } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { usePathname } from 'next/navigation'
 import { Flame } from 'lucide-react'
 import SearchBar from './SearchBar'
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { CATEGORIES, cn } from '@/lib/utils'
 
 export default function SiteHeader({ whatsappUrl }: { whatsappUrl?: string | null }) {
-  const pathname = usePathname()
+  const pathname = publicPath(usePathname())
   if (hideSiteChrome(pathname)) return null
 
   return (

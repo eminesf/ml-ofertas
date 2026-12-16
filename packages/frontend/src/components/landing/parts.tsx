@@ -1,5 +1,5 @@
 import { Nunito } from 'next/font/google'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Offer } from '@/lib/api'
 import { SITE_NAME } from '@/lib/site'
 import { brl, storeName } from '@/lib/utils'

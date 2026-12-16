@@ -265,6 +265,14 @@ model Post {
 - `POST_24H_UNTIL` no .env (ISO, hoje `2026-11-30T08:00:00-03:00`): até essa data o posting ignora `POST_HOURS` e roda 24h; depois volta sozinho. Para estender, trocar a data e reiniciar o backend.
 - Anúncio da Black Friday: `marketing/flyer/ad-blackfriday.src.html` → `node marketing/flyer/render-ad.cjs` (feed 1080x1350 + story 1080x1920).
 
+## Uso da Vercel: cache e robôs (16/12/2026)
+- Motivo: o GPTBot fez ~171 mil acessos em 24h e o plano Hobby chegou a 4h de Active CPU. Causa no código: o `not-found.tsx` buscava ofertas com `no-store`, e o Next renderiza esse componente junto com TODAS as páginas — o site inteiro rodava função a cada acesso.
+- **Páginas públicas são ISR**: `/`, `/categoria/x`, landings 5 min; `/cupons`, `/cupom/x`, `/black-friday` 10 min; `/oferta/x` 15 min; resto 30 min (layout). Editar uma oferta no admin leva até 15 min para aparecer no site.
+- Para não voltar a ficar dinâmico: nada de `cache: 'no-store'` em `lib/api.ts`, nem `cookies()`/`headers()`/`searchParams`/fetch no servidor em `layout.tsx`, `not-found.tsx` ou nas páginas acima. Conferir no `next build`: elas têm que sair como ○ ou ●, nunca ƒ.
+- `/?q=`, `/?ordenar=`, `/?pagina=` (e em `/categoria/x`) são reescritos no `next.config.ts` para `/lista…` (dinâmico); a URL pública não muda. `publicPath()` em `lib/site.ts` converte de volta.
+- Nas páginas públicas usar `@/components/Link` (sem prefetch), não `next/link`.
+- `foxpromocoes.vercel.app` → 308 para `www.foxpromocoes.com.br` (`next.config.ts`). GPTBot barrado no firewall da Vercel (regra "Bloquear GPTBot") e no `robots.ts`; OAI-SearchBot, Googlebot e Bingbot liberados.
+
 ## Madrugada e Pokémon
 - Grupos PRIVADOS do Telegram (`TELEGRAM_PRIVATE_SOURCES=+HASH,...`, ex.: "Promoções Pokémon") são lidos pela conta do dono via MTProto (`telegram`/gram.js, `channels/telegram/user-client.ts`): só leitura. Credenciais `TELEGRAM_API_ID`/`TELEGRAM_API_HASH` (my.telegram.org) e sessão em `packages/.telegram-user-session` (gitignored) criada com `npm run telegram:login` (o dono digita telefone e código). Mesmo pipeline dos canais públicos (`handleSourcePost`).
 - Fora de `POST_HOURS` (8–23h) o posting só libera ofertas com source `telegram` (o que os canais garimpados postam de madrugada, a gente posta também). Os canais são lidos 24h.

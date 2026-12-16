@@ -13,3 +13,9 @@ export const SITE_DESCRIPTION = 'Oferta relâmpago, cupom e preço lá embaixo, 
 export function hideSiteChrome(pathname: string): boolean {
   return pathname.startsWith('/admin') || pathname === '/links' || pathname === '/whatsapp' || pathname.startsWith('/grupo/') || pathname === '/ir'
 }
+
+// /lista/… é a rota interna das páginas com ?q=, ?ordenar= e ?pagina= (next.config.ts). No servidor
+// o usePathname() pode devolver a rota interna; aqui vira a URL que o visitante vê.
+export function publicPath(pathname: string): string {
+  return pathname === '/lista' ? '/' : pathname.startsWith('/lista/') ? pathname.slice('/lista'.length) : pathname
+}

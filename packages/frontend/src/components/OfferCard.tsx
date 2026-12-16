@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { ShoppingBag, Sparkles, Star } from 'lucide-react'
 import { Offer } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
