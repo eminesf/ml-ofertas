@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { getOffers } from '@/lib/api'
 import { OfferGrid } from '@/components/Feed'
 import { collectCoupons, monthYear, storeBySlug } from '@/lib/seo-pages'
 import { Breadcrumbs, CouponCards, Faq, JoinGroupsCta, Section, StoreLinks } from '@/components/seo/SeoBlocks'
+
+// ISR: a 1ª visita gera a página e as seguintes saem do cache da Vercel
+export const revalidate = 600
+export function generateStaticParams() {
+  return []
+}
 
 // Página "cupom <loja>": cupons vistos nos últimos dias + ofertas recentes da loja.
 export async function generateMetadata({ params }: { params: Promise<{ loja: string }> }): Promise<Metadata> {

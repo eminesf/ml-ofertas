@@ -24,6 +24,9 @@ export default function VoteButton({
   useEffect(() => {
     try {
       setVoted(localStorage.getItem(`vote_${offerId}`) === '1')
+      // A página vem do cache (até 15 min): mostra o total que a pessoa viu ao votar, não o antigo
+      const seen = Number(localStorage.getItem(`votes_${offerId}`))
+      if (seen) setVotes(v => Math.max(v, seen))
     } catch {}
   }, [offerId])
 
@@ -41,8 +44,13 @@ export default function VoteButton({
       const next = !voted
       setVoted(next)
       try {
-        if (next) localStorage.setItem(`vote_${offerId}`, '1')
-        else localStorage.removeItem(`vote_${offerId}`)
+        if (next) {
+          localStorage.setItem(`vote_${offerId}`, '1')
+          localStorage.setItem(`votes_${offerId}`, String(data.upvotes))
+        } else {
+          localStorage.removeItem(`vote_${offerId}`)
+          localStorage.removeItem(`votes_${offerId}`)
+        }
       } catch {}
     } finally {
       setLoading(false)

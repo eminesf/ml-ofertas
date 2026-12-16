@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: Request, { params }: { params: Promise<{ group: string }> }) {
   const { group } = await params
   const origin = new URL(request.url).searchParams.get('o') || ''
-  const { whatsappGroups, whatsapp } = await getChannels()
+  const { whatsappGroups, whatsapp } = await getChannels(300)
   const invite = whatsappGroups.find(g => g.key === group)?.url || (group === 'tech' ? whatsapp : null)
   if (!invite) return NextResponse.redirect(`${SITE_URL}/links`, 302)
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { publicPath } from '@/lib/site'
 import { History, Search, X } from 'lucide-react'
 
 const STORAGE_KEY = 'fox_recent_searches'
@@ -24,7 +25,7 @@ function saveRecent(list: string[]) {
 
 // Busca dentro da página atual (home ou categoria); o resto da home fica no "/"
 export default function SearchBar() {
-  const pathname = usePathname()
+  const pathname = publicPath(usePathname())
   const searchParams = useSearchParams()
   const q = searchParams.get('q') ?? ''
   const ordenar = searchParams.get('ordenar')

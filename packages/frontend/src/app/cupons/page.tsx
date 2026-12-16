@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { getOffers } from '@/lib/api'
 import { STORE_PAGES, collectCoupons, monthYear } from '@/lib/seo-pages'
 import { Breadcrumbs, CouponCards, Faq, JoinGroupsCta, Section } from '@/components/seo/SeoBlocks'
+
+export const revalidate = 600 // 10 min
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = `Cupons de desconto hoje (${monthYear()}): Mercado Livre, Amazon, Shopee e mais`

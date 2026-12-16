@@ -48,6 +48,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
+// Padrão para páginas sem revalidate próprio (ex.: /privacidade): atualiza os links dos grupos
+export const revalidate = 1800
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { whatsapp, whatsappGroups } = await getChannels()
   return (

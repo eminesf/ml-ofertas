@@ -13,6 +13,12 @@ import ShareOffer from '@/components/ShareOffer'
 import { STORES, brl, cn, couponGoHref, storeName, timeAgo } from '@/lib/utils'
 import { SITE_URL } from '@/lib/site'
 
+// ISR: a 1ª visita gera a página e as seguintes saem do cache da Vercel
+export const revalidate = 900
+export function generateStaticParams() {
+  return []
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const offer = await getOffer(id)

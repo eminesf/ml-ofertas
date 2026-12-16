@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { ChevronLeft, ChevronRight, Clock, Flame, Percent, SearchX, Sparkles } from 'lucide-react'
 import type { Offer } from '@/lib/api'
 import { Button } from '@/components/ui/button'
